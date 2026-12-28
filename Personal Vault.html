@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Personal Vault" />
+  <title>Personal Vault</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-card: #162033;
+      --bg-input: #0f172a;
+      --border: #26334d;
+      --border-focus: #6366f1;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.18);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border: #cbd5e1;
+      --border-focus: #4f46e5;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* No height:100% or overflow-x:hidden on html/body to avoid GAS iframe touch-offset bug */
+    html, body {
+      min-height: 100%;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button, a, .nav-tab, .cat-pill, .tpl-chip, .fav-filter-btn, .star-btn, .mini-btn, .icon-btn, .fab {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button svg, a svg {
+      pointer-events: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 14px 96px;
+          }
+
+    /* Auth / Loading */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      color: #fff;
+    }
+
+    .auth-title {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .auth-subtitle {
+      text-align: center;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .security-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin: 0 auto 18px;
+    }
+
+    .center-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 14px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .input.has-right-btn { padding-right: 44px; }
+    .textarea { min-height: 74px; resize: vertical; }
+
+    .input-icon-btn {
+      position: absolute;
+      right: 4px;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    /* Buttons (no :active scale transform to keep iframe tap hit-boxes exact) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 44px;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn-ghost { color: var(--text-muted); padding: 8px 10px; min-height: 38px; }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 0.81rem; min-height: 38px; border-radius: 8px; }
+
+    /* Strength Meter */
+    .strength-bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 7px; }
+    .strength-fill { height: 100%; width: 0%; border-radius: 999px; }
+    .strength-meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+    .error-msg {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 13px;
+    }
+
+    .divider-row { display: flex; align-items: center; gap: 10px; margin: 15px 0; color: var(--text-dim); font-size: 0.78rem; }
+    .divider-row::before, .divider-row::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    /* Header (position: relative avoids sticky hit-box drift inside GAS iframe) */
+    .topbar {
+      position: relative;
+      padding: 14px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .topbar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .topbar-title { font-size: 1.05rem; font-weight: 700; }
+    .topbar-sub { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .sync-dot.saving { background: var(--warning); }
+    .sync-dot.err { background: var(--danger); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .nav-tab.active { background: var(--primary); color: #fff; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 2px; }
+    .stat-value { font-size: 1.2rem; font-weight: 700; }
+    .stat-value.good { color: var(--accent); }
+    .stat-value.warn { color: var(--warning); }
+
+    /* Toolbar */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 170px; position: relative; }
+    .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim); pointer-events: none; }
+    .search-box input { padding-left: 38px; min-height: 44px; }
+
+    .fav-filter-btn {
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      min-height: 44px;
+    }
+
+    .fav-filter-btn.active {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    /* Sort / Organize Row */
+    .organize-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .organize-bar label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sort-select {
+      width: auto;
+      min-width: 170px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      min-height: 38px;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      white-space: nowrap;
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 600;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .cat-pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    /* Grouped Section Headers */
+    .group-section { margin-bottom: 18px; }
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+    .group-count {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Vault List & Cards */
+    .vault-list { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 720px) { .vault-list { grid-template-columns: repeat(2, 1fr); } }
+
+    .cred-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cred-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .cred-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .cred-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .cred-avatar.fallback {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .cred-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+      display: block;
+    }
+
+    .cred-name { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cred-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+
+    .badge {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .star-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .star-btn.starred { color: var(--warning); }
+
+    .cred-row {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cred-row-main { min-width: 0; flex: 1; }
+    .cred-row-label { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+    .cred-row-val { font-size: 0.88rem; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .cred-row-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .cred-notes {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border-radius: 9px;
+      padding: 8px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cred-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .order-btns { display: inline-flex; gap: 4px; }
+    .cred-actions { display: flex; gap: 6px; margin-left: auto; }
+
+    .empty-state {
+      text-align: center;
+      padding: 38px 18px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+    .empty-state h3 { color: var(--text); margin: 8px 0 6px; font-size: 1.02rem; }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 30;
+      height: 52px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.45);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 1.04rem; font-weight: 700; margin-bottom: 6px; }
+    .panel-desc { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 14px; }
+
+    .gen-output-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      word-break: break-all;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .range-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+
+    .check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 15px; }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .check-item input { width: 17px; height: 17px; accent-color: var(--primary); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Dynamic Field Builder */
+    .template-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+    .tpl-chip {
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .tpl-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .dyn-field-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .dyn-field-top { display: flex; gap: 6px; align-items: center; margin-bottom: 7px; }
+    .dyn-field-top input { flex: 1; padding: 8px 10px; font-size: 0.85rem; font-weight: 600; }
+    .dyn-field-bottom { display: flex; gap: 6px; align-items: center; }
+    .dyn-field-bottom input { flex: 1; padding: 8px 10px; font-size: 0.9rem; font-family: var(--mono); }
+
+    .secret-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 6px 9px;
+      min-height: 36px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .secret-toggle input { width: 15px; height: 15px; accent-color: var(--primary); }
+
+    /* 2FA Styles */
+    .totp-input { text-align: center; font-family: var(--mono); font-size: 1.5rem; letter-spacing: 0.35em; padding: 12px 14px; }
+    .setup-key-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+    .recovery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0 12px; }
+    .recovery-code {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .status-badge.on { background: var(--accent-soft); color: var(--accent); }
+    .status-badge.off { background: var(--warning-soft); color: var(--warning); }
+    .step-list { font-size: 0.84rem; color: var(--text-muted); padding-left: 18px; margin-bottom: 14px; }
+    .step-list li { margin-bottom: 5px; }
+
+    .info-box {
+      background: var(--primary-soft);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    /* Modals — NO backdrop-filter blur (fixes Android Chrome GAS iframe touch-offset bug) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin: auto;
+    }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .modal-title { font-size: 1.08rem; font-weight: 700; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH / LOADING SCREEN -->
+  <div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-mark">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="auth-title" id="authTitle">Personal Vault</h1>
+      <p class="auth-subtitle" id="authSubtitle">Connecting to your Google Drive vault...</p>
+      <div class="center-row">
+        <span class="security-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Google Drive Sync • AES-256-GCM
+        </span>
+      </div>
+
+      <div id="loadingBox">
+        <div class="spinner"></div>
+        <p style="text-align:center; font-size:0.84rem; color:var(--text-muted);">Loading encrypted vault from Google Drive...</p>
+      </div>
+
+      <div id="authError" class="error-msg hidden"></div>
+
+      <form id="apiSetupForm" class="hidden" autocomplete="off">
+        <div class="field">
+          <label for="apiUrlInput">Google Apps Script Web App URL</label>
+          <input type="url" id="apiUrlInput" class="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required />
+        </div>
+        <div class="field">
+          <label for="apiSecretInput">API Secret Key</label>
+          <div class="input-wrap">
+            <input type="password" id="apiSecretInput" class="input has-right-btn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required />
+            <button type="button" class="input-icon-btn" data-toggle-pass="apiSecretInput" aria-label="Show secret key">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="apiConnectBtn" class="btn btn-primary btn-full">Connect Google Drive API</button>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:10px; line-height:1.45; text-align:center;">
+          Saved only in this browser. Your passwords stay AES-256-GCM encrypted before leaving your device.
+        </p>
+      </form>
+
+      <form id="setupForm" class="hidden" autocomplete="off">
+        <div class="field">
+          <label for="setupPass">Create Master Password</label>
+          <div class="input-wrap">
+            <input type="password" id="setupPass" class="input has-right-btn" autocomplete="new-password" required />
+            <button type="button" class="input-icon-btn" data-toggle-pass="setupPass" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="strength-bar"><div id="setupStrengthFill" class="strength-fill"></div></div>
+          <div class="strength-meta">
+            <span id="setupStrengthText">Password strength</span>
+            <span>Cannot be reset if forgotten</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setupPassConfirm">Confirm Master Password</label>
+          <div class="input-wrap">
+            <input type="password" id="setupPassConfirm" class="input has-right-btn" autocomplete="new-password" required />
+            <button type="button" class="input-icon-btn" data-toggle-pass="setupPassConfirm" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="setupSubmitBtn" class="btn btn-primary btn-full">Create Vault in Google Drive</button>
+      </form>
+
+      <form id="unlockForm" class="hidden" autocomplete="off">
+        <div class="field">
+          <label for="unlockPass">Master Password</label>
+          <div class="input-wrap">
+            <input type="password" id="unlockPass" class="input has-right-btn" autocomplete="current-password" required />
+            <button type="button" class="input-icon-btn" data-toggle-pass="unlockPass" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Unlock Vault</button>
+      </form>
+
+      <form id="totpForm" class="hidden" autocomplete="off">
+        <div class="field" id="totpCodeField">
+          <label for="totpCodeInput">6-Digit Google Authenticator Code</label>
+          <input type="text" id="totpCodeInput" class="input totp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
+        </div>
+        <div class="field hidden" id="recoveryCodeField">
+          <label for="recoveryCodeInput">One-Time Recovery Code</label>
+          <input type="text" id="recoveryCodeInput" class="input" autocomplete="off" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Verify &amp; Unlock</button>
+        <div style="display:flex; justify-content:space-between; margin-top:10px;">
+          <button type="button" id="toggleRecoveryModeBtn" class="btn btn-ghost btn-sm">Use Recovery Code</button>
+          <button type="button" id="totpBackBtn" class="btn btn-ghost btn-sm">Back</button>
+        </div>
+      </form>
+
+      <div id="authExtraActions" class="hidden">
+        <div class="divider-row">or</div>
+        <button type="button" id="authRestoreBtn" class="btn btn-secondary btn-full btn-sm">Restore from Backup File (.json)</button>
+        <div id="authApiSettingsWrap" style="margin-top: 10px; text-align: center;">
+          <button type="button" id="openApiSetupBtn" class="btn btn-ghost btn-sm">Drive API Connection</button>
+        </div>
+        <div id="resetVaultWrap" class="hidden" style="margin-top: 6px; text-align: center;">
+          <button type="button" id="openResetModalBtn" class="btn btn-ghost btn-sm" style="color: var(--danger);">Reset Vault in Google Drive</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN VAULT APP -->
+  <div id="mainApp" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="topbar-title">Personal Vault</div>
+          <div class="topbar-sub">
+            <span id="syncDot" class="sync-dot"></span>
+            <span id="syncStatusText">Synced to Google Drive</span>
+            <span>•</span>
+            <span id="vaultModeLabel">AES-256</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+        <button type="button" id="lockNowBtn" class="btn btn-secondary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="vault">Vault</button>
+      <button type="button" class="nav-tab" data-tab="generator">Generator</button>
+      <button type="button" class="nav-tab" data-tab="backup">Security &amp; Drive</button>
+    </nav>
+
+    <!-- TAB 1: VAULT -->
+    <section id="tabVault">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Entries</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pinned</div>
+          <div class="stat-value warn" id="statPinned">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="input" placeholder="Search..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <button type="button" id="favFilterBtn" class="fav-filter-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="favFilterText">Pinned</span>
+        </button>
+      </div>
+
+      <div class="cat-pills" id="categoryPills"></div>
+      <div id="vaultListContainer"></div>
+    </section>
+
+    <!-- TAB 2: GENERATOR -->
+    <section id="tabGenerator" class="hidden">
+      <div class="panel">
+        <h2 class="panel-title">Strong Password Generator</h2>
+        <p class="panel-desc">Generate cryptographically secure random passwords locally.</p>
+
+        <div class="gen-output-box" id="genOutput"></div>
+        <div class="strength-bar"><div id="genStrengthFill" class="strength-fill"></div></div>
+        <div class="strength-meta" style="margin-bottom: 15px;">
+          <span id="genStrengthText">Strong</span>
+          <span id="genEntropyText">Entropy: 0 bits</span>
+        </div>
+
+        <div class="range-row">
+          <label for="genLength" style="font-size:0.88rem; font-weight:600;">Length: <span id="genLengthVal">16</span></label>
+          <input type="range" id="genLength" min="8" max="48" value="16" />
+        </div>
+
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="genUpper" checked /> Uppercase (A-Z)</label>
+          <label class="check-item"><input type="checkbox" id="genLower" checked /> Lowercase (a-z)</label>
+          <label class="check-item"><input type="checkbox" id="genNumbers" checked /> Numbers (0-9)</label>
+          <label class="check-item"><input type="checkbox" id="genSymbols" checked /> Symbols (!@#$%)</label>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="genRefreshBtn" class="btn btn-secondary">Regenerate</button>
+          <button type="button" id="genCopyBtn" class="btn btn-primary">Copy Password</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SECURITY & GOOGLE DRIVE -->
+    <section id="tabBackup" class="hidden">
+      <div class="panel">
+        <h2 class="panel-title">Google Authenticator (2FA)</h2>
+        <p class="panel-desc">Require a 6-digit code from Google Authenticator after entering your Master Password.</p>
+        <div id="tfaStatusBadge" class="status-badge off">2FA Disabled</div>
+
+        <div id="tfaDisabledView">
+          <button type="button" id="startTfaSetupBtn" class="btn btn-primary">Enable Google Authenticator</button>
+        </div>
+
+        <div id="tfaSetupView" class="hidden">
+          <ol class="step-list">
+            <li>If <strong>Google Authenticator</strong> is not installed yet, tap <strong>Install from Play Store</strong> below first.</li>
+            <li>Open <strong>Google Authenticator</strong>, tap <strong>+ → Enter a setup key</strong> (Time-based), and paste the setup key below.</li>
+            <li>Or tap <strong>Open in Authenticator App</strong> directly, then enter the 6-digit code below.</li>
+          </ol>
+
+          <div class="setup-key-box" id="tfaSecretDisplay"></div>
+          <div class="btn-row" style="margin-bottom: 14px;">
+            <button type="button" id="copyTfaSecretBtn" class="btn btn-secondary btn-sm">Copy Setup Key</button>
+            <a id="openAuthAppLink" class="btn btn-secondary btn-sm" target="_top" rel="noopener noreferrer">Open in Authenticator App</a>
+            <a class="btn btn-secondary btn-sm" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener noreferrer">Install from Play Store</a>
+          </div>
+
+          <form id="verifyTfaSetupForm" autocomplete="off">
+            <div class="field">
+              <label for="tfaVerifyCode">6-Digit Code</label>
+              <input type="text" id="tfaVerifyCode" class="input totp-input" inputmode="numeric" maxlength="6" autocomplete="off" required />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">Verify &amp; Activate 2FA</button>
+              <button type="button" id="cancelTfaSetupBtn" class="btn btn-secondary">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="tfaEnabledView" class="hidden">
+          <div class="info-box">
+            Google Authenticator is active. Save your one-time recovery codes safely.
+          </div>
+          <div id="recoveryCodesWrap" class="hidden">
+            <div style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">One-Time Recovery Codes (<span id="recoveryLeftCount">0</span> remaining):</div>
+            <div id="recoveryCodesGrid" class="recovery-grid"></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="toggleRecoveryListBtn" class="btn btn-secondary btn-sm">Show Recovery Codes</button>
+            <button type="button" id="copyRecoveryCodesBtn" class="btn btn-secondary btn-sm">Copy Recovery Codes</button>
+            <button type="button" id="disableTfaBtn" class="btn btn-danger-soft btn-sm">Disable 2FA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Google Drive Sync &amp; Backup</h2>
+        <p class="panel-desc">Encrypted data auto-syncs to <code>PersonalVault_Data/vault_encrypted.json</code> in Google Drive.</p>
+        <div class="btn-row">
+          <button type="button" id="exportVaultBtn" class="btn btn-primary">Download Backup (.json)</button>
+          <button type="button" id="importVaultBtn" class="btn btn-secondary">Import Backup File</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Change Master Password</h2>
+        <form id="changeMasterForm" autocomplete="off">
+          <div class="field">
+            <label for="newMasterPass">New Master Password</label>
+            <input type="password" id="newMasterPass" class="input" autocomplete="new-password" required />
+          </div>
+          <div class="field">
+            <label for="newMasterPassConfirm">Confirm New Master Password</label>
+            <input type="password" id="newMasterPassConfirm" class="input" autocomplete="new-password" required />
+          </div>
+          <button type="submit" class="btn btn-secondary">Update Master Password</button>
+        </form>
+      </div>
+
+      <div class="panel" id="driveApiPanel">
+        <h2 class="panel-title">Google Drive API Connection</h2>
+        <p class="panel-desc" id="driveApiStatusText">Manage the Apps Script Web App URL and secret key used to sync your encrypted vault.</p>
+        <form id="settingsApiForm" autocomplete="off">
+          <div class="field">
+            <label for="settingsApiUrl">Web App URL</label>
+            <input type="url" id="settingsApiUrl" class="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required />
+          </div>
+          <div class="field">
+            <label for="settingsApiSecret">API Secret Key</label>
+            <div class="input-wrap">
+              <input type="password" id="settingsApiSecret" class="input has-right-btn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required />
+              <button type="button" class="input-icon-btn" data-toggle-pass="settingsApiSecret" aria-label="Show secret key">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary btn-sm">Save &amp; Test</button>
+            <button type="button" id="disconnectApiBtn" class="btn btn-danger-soft btn-sm">Disconnect</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Danger Zone</h2>
+        <p class="panel-desc">Move <code>vault_encrypted.json</code> in Google Drive to Trash and reset the vault.</p>
+        <button type="button" id="settingsResetBtn" class="btn btn-danger-soft">Reset Vault in Drive</button>
+      </div>
+    </section>
+
+    <button type="button" id="addCredFab" class="fab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Entry
+    </button>
+  </div>
+
+  <!-- ADD / EDIT ENTRY MODAL -->
+  <div id="credModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="credModalTitle">Add New Entry</h3>
+        <button type="button" class="icon-btn" id="closeCredModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="credFormError" class="error-msg hidden"></div>
+
+      <div style="font-size:0.78rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">Templates:</div>
+      <div class="template-chips" id="templateChips">
+        <button type="button" class="tpl-chip" data-tpl="banking">Banking</button>
+        <button type="button" class="tpl-chip" data-tpl="cards">Cards</button>
+        <button type="button" class="tpl-chip" data-tpl="upi">UPI</button>
+        <button type="button" class="tpl-chip" data-tpl="email">Email</button>
+        <button type="button" class="tpl-chip" data-tpl="social">Social</button>
+        <button type="button" class="tpl-chip" data-tpl="gaming">Gaming</button>
+        <button type="button" class="tpl-chip" data-tpl="education">Education</button>
+        <button type="button" class="tpl-chip" data-tpl="govt">Govt</button>
+        <button type="button" class="tpl-chip" data-tpl="apps">Apps</button>
+        <button type="button" class="tpl-chip" data-tpl="accounts">Accounts</button>
+      </div>
+
+      <form id="credForm" autocomplete="off">
+        <input type="hidden" id="credId" />
+        <div class="field">
+          <label for="credTitle">Title *</label>
+          <input type="text" id="credTitle" class="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required />
+        </div>
+        <div class="field">
+          <label for="credCategory">Category</label>
+          <select id="credCategory" class="select">
+            <option value="banking">Banking</option>
+            <option value="cards">Cards</option>
+            <option value="upi">UPI</option>
+            <option value="email">Email</option>
+            <option value="social">Social</option>
+            <option value="gaming">Gaming</option>
+            <option value="education">Education</option>
+            <option value="govt">Govt</option>
+            <option value="apps">Apps</option>
+            <option value="accounts">Accounts</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin:0;">Fields</label>
+            <button type="button" id="addCustomFieldBtn" class="btn btn-secondary btn-sm">+ Add Field</button>
+          </div>
+          <div id="dynamicFieldsContainer"></div>
+        </div>
+
+        <div class="field">
+          <label for="credUrl">Domain</label>
+          <input type="text" id="credUrl" class="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label for="credNotes">Notes</label>
+          <textarea id="credNotes" class="textarea" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        </div>
+        <label class="check-item" style="margin-bottom: 10px;">
+          <input type="checkbox" id="credFav" /> Pin to Top
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelCredModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save to Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IMPORT BACKUP MODAL -->
+  <div id="importModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Restore Encrypted Backup</h3>
+        <button type="button" class="icon-btn" id="closeImportModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div id="importError" class="error-msg hidden"></div>
+      <form id="importForm" autocomplete="off">
+        <div class="field">
+          <label for="importFile">Select Backup File (.json)</label>
+          <input type="file" id="importFile" class="input" accept=".json,application/json" required />
+        </div>
+        <div class="field">
+          <label for="importMasterPass">Backup Master Password</label>
+          <input type="password" id="importMasterPass" class="input" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelImportModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Restore to Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 390px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmTitle">Confirm Action</h3>
+        <button type="button" class="icon-btn" id="closeConfirmBtn" aria-label="Close">✕</button>
+      </div>
+      <p id="confirmMessage" style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 16px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelConfirmBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="okConfirmBtn">Yes, Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const THEME_KEY = "personal_vault_gas_theme";
+      const SORT_KEY = "personal_vault_sort_mode";
+      const LOCAL_FALLBACK_KEY = "personal_vault_gas_local_fallback";
+      const AUTO_LOCK_MS = 5 * 60 * 1000;
+
+      const CATEGORIES = [
+        { id: "all", label: "All" },
+        { id: "banking", label: "Banking" },
+        { id: "cards", label: "Cards" },
+        { id: "upi", label: "UPI" },
+        { id: "email", label: "Email" },
+        { id: "social", label: "Social" },
+        { id: "gaming", label: "Gaming" },
+        { id: "education", label: "Education" },
+        { id: "govt", label: "Govt" },
+        { id: "apps", label: "Apps" },
+        { id: "accounts", label: "Accounts" },
+        { id: "other", label: "Other" }
+      ];
+
+      const CAT_LABELS = {
+        banking: "Banking",
+        cards: "Cards",
+        upi: "UPI",
+        email: "Email",
+        social: "Social",
+        gaming: "Gaming",
+        education: "Education",
+        govt: "Govt",
+        apps: "Apps",
+        accounts: "Accounts",
+        other: "Other"
+      };
+
+      const CAT_ORDER = ["banking", "cards", "upi", "email", "social", "gaming", "education", "govt", "apps", "accounts", "other"];
+
+      const ICON_DOMAINS = [
+        { keys: ["indian bank", "indianbank", "indsmart", "indoasis"], domain: "indianbank.bank.in" },
+        { keys: ["yono", "sbi"], domain: "onlinesbi.sbi" },
+        { keys: ["canara"], domain: "canarabank.com" },
+        { keys: ["cent eez", "central bank", "cent"], domain: "centralbankofindia.co.in" },
+        { keys: ["hdfc"], domain: "hdfcbank.com" },
+        { keys: ["icici"], domain: "icicibank.com" },
+        { keys: ["axis"], domain: "axisbank.com" },
+        { keys: ["pnb"], domain: "pnbindia.in" },
+        { keys: ["kotak"], domain: "kotak.com" },
+        { keys: ["gpay", "google pay"], domain: "pay.google.com" },
+        { keys: ["phonepe", "phone pe"], domain: "phonepe.com" },
+        { keys: ["paytm"], domain: "paytm.com" },
+        { keys: ["gmail", "google mail"], domain: "mail.google.com" },
+        { keys: ["google"], domain: "google.com" },
+        { keys: ["facebook", "fb"], domain: "facebook.com" },
+        { keys: ["instagram", "insta"], domain: "instagram.com" },
+        { keys: ["whatsapp"], domain: "whatsapp.com" },
+        { keys: ["telegram"], domain: "telegram.org" },
+        { keys: ["youtube"], domain: "youtube.com" },
+        { keys: ["twitter", "x.com"], domain: "x.com" },
+        { keys: ["linkedin"], domain: "linkedin.com" },
+        { keys: ["github"], domain: "github.com" },
+        { keys: ["bgmi", "pubg"], domain: "battlegroundsmobileindia.com" },
+        { keys: ["realme"], domain: "realme.com" },
+        { keys: ["amazon"], domain: "amazon.in" },
+        { keys: ["flipkart"], domain: "flipkart.com" },
+        { keys: ["apple", "icloud"], domain: "apple.com" },
+        { keys: ["microsoft", "outlook", "hotmail"], domain: "outlook.com" },
+        { keys: ["nsou"], domain: "wbnsou.ac.in" },
+        { keys: ["uts", "irctc"], domain: "irctc.co.in" },
+        { keys: ["netflix"], domain: "netflix.com" }
+      ];
+
+      const TEMPLATES = {
+        banking: {
+          category: "banking",
+          fields: [
+            { label: "Username / Customer ID", value: "", secret: false },
+            { label: "Login Password", value: "", secret: true },
+            { label: "Passcode", value: "", secret: true },
+            { label: "MPIN", value: "", secret: true },
+            { label: "Transaction PIN", value: "", secret: true }
+          ]
+        },
+        cards: {
+          category: "cards",
+          fields: [
+            { label: "Card Number", value: "", secret: true },
+            { label: "Valid Thru", value: "", secret: false },
+            { label: "CVV", value: "", secret: true },
+            { label: "ATM PIN", value: "", secret: true }
+          ]
+        },
+        upi: {
+          category: "upi",
+          fields: [
+            { label: "UPI ID / Phone", value: "", secret: false },
+            { label: "UPI PIN", value: "", secret: true }
+          ]
+        },
+        email: {
+          category: "email",
+          fields: [
+            { label: "Email Address", value: "", secret: false },
+            { label: "Password", value: "", secret: true }
+          ]
+        },
+        social: {
+          category: "social",
+          fields: [
+            { label: "Username / Email / Phone", value: "", secret: false },
+            { label: "Password", value: "", secret: true }
+          ]
+        },
+        gaming: {
+          category: "gaming",
+          fields: [
+            { label: "Player ID", value: "", secret: false },
+            { label: "Customize Button", value: "", secret: false },
+            { label: "Sensitivity", value: "", secret: false }
+          ]
+        },
+        education: {
+          category: "education",
+          fields: [
+            { label: "Application No.", value: "", secret: false },
+            { label: "User / Reg ID", value: "", secret: false },
+            { label: "Password", value: "", secret: true }
+          ]
+        },
+        govt: {
+          category: "govt",
+          fields: [
+            { label: "ID / Application No.", value: "", secret: false },
+            { label: "Password / PIN", value: "", secret: true }
+          ]
+        },
+        apps: {
+          category: "apps",
+          fields: [
+            { label: "Phone / Username", value: "", secret: false },
+            { label: "Password / PIN", value: "", secret: true }
+          ]
+        },
+        accounts: {
+          category: "accounts",
+          fields: [
+            { label: "Username / Email", value: "", secret: false },
+            { label: "Password", value: "", secret: true }
+          ]
+        }
+      };
+
+      const state = {
+        isGasEnv: typeof google !== "undefined" && google.script && google.script.run,
+        encryptedPayload: null,
+        masterPassword: null,
+        items: [],
+        totp: { enabled: false, secret: "", recoveryCodes: [] },
+        pendingUnlock: null,
+        pendingTotpSecret: null,
+        usingRecoveryMode: false,
+        activeTab: "vault",
+        selectedCategory: "all",
+        onlyFavorites: false,
+        sortMode: "grouped",
+        searchQuery: "",
+        revealedFields: new Set(),
+        confirmAction: null,
+        autoLockTimer: null,
+        toastTimer: null
+      };
+
+      // ===== Resolve Original Service Icon URL =====
+      function getDomainForItem(item) {
+        if (item.url && item.url.trim()) {
+          try {
+            const raw = /^https?:\/\//i.test(item.url.trim()) ? item.url.trim() : "https://" + item.url.trim();
+            return new URL(raw).hostname.replace(/^www\./i, "");
+          } catch (e) {}
+        }
+        const hay = (item.title || "").toLowerCase();
+        for (let i = 0; i < ICON_DOMAINS.length; i++) {
+          const entry = ICON_DOMAINS[i];
+          if (entry.keys.some((k) => hay.includes(k))) {
+            return entry.domain;
+          }
+        }
+        return "";
+      }
+
+      function buildAvatarHtml(item) {
+        const initials = esc((item.title || "?").trim().slice(0, 2).toUpperCase());
+        const domain = getDomainForItem(item);
+        if (!domain) {
+          return `<div class="cred-avatar fallback">${initials}</div>`;
+        }
+        const iconUrl = "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(domain);
+        return `<div class="cred-avatar" data-initials="${initials}"><img src="${esc(iconUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" /></div>`;
+      }
+
+      // ===== Google Drive API Config (for GitHub Pages / Standalone Hosting) =====
+      const API_CONFIG_KEY = "personal_vault_api_cfg_v1";
+      const PENDING_SYNC_KEY = "personal_vault_pending_sync_v1";
+
+      function isPendingSync() {
+        try { return window.localStorage.getItem(PENDING_SYNC_KEY) === "1"; } catch (e) { return false; }
+      }
+      function setPendingSync(flag) {
+        try {
+          if (flag) window.localStorage.setItem(PENDING_SYNC_KEY, "1");
+          else window.localStorage.removeItem(PENDING_SYNC_KEY);
+        } catch (e) {}
+      }
+      function readLocalCache() {
+        try { return window.localStorage.getItem(LOCAL_FALLBACK_KEY); } catch (e) { return null; }
+      }
+      function writeLocalCache(encryptedJson) {
+        try { window.localStorage.setItem(LOCAL_FALLBACK_KEY, encryptedJson); return true; } catch (e) { return false; }
+      }
+
+      function getApiConfig() {
+        try {
+          const raw = window.localStorage.getItem(API_CONFIG_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.url && parsed.apiKey) return parsed;
+        } catch (e) {}
+        return null;
+      }
+
+      function setApiConfig(url, apiKey) {
+        const cleanUrl = String(url || "").trim();
+        const cleanKey = String(apiKey || "").trim();
+        if (!cleanUrl || !cleanKey) throw new Error("Enter both Web App URL and API Secret Key.");
+        if (!cleanUrl.startsWith("https://")) throw new Error("Web App URL must start with https://");
+        try {
+          window.localStorage.setItem(API_CONFIG_KEY, JSON.stringify({ url: cleanUrl, apiKey: cleanKey }));
+        } catch (e) {
+          throw new Error("Could not save API settings in browser storage.");
+        }
+        return { url: cleanUrl, apiKey: cleanKey };
+      }
+
+      function clearApiConfig() {
+        try { window.localStorage.removeItem(API_CONFIG_KEY); } catch (e) {}
+      }
+
+      function syncApiSettingsUI() {
+        const cfg = getApiConfig();
+        const urlEl = document.getElementById("settingsApiUrl");
+        const keyEl = document.getElementById("settingsApiSecret");
+        const statusEl = document.getElementById("driveApiStatusText");
+        if (urlEl) urlEl.value = cfg ? cfg.url : "";
+        if (keyEl) keyEl.value = cfg ? cfg.apiKey : "";
+        if (statusEl) {
+          statusEl.textContent = cfg
+            ? "Connected to Google Drive API. Update or disconnect anytime."
+            : "Not connected yet. Enter your Apps Script Web App URL and API Secret Key.";
+        }
+      }
+
+      async function callGasApi(action, payload, overrideCfg) {
+        const cfg = overrideCfg || getApiConfig();
+        if (!cfg) throw new Error("Google Drive API is not connected.");
+        const res = await fetch(cfg.url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: action, apiKey: cfg.apiKey, payload: payload }),
+          redirect: "follow"
+        });
+        if (!res.ok) throw new Error("HTTP error " + res.status);
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error("Invalid API response. Check Web App URL and set access to Anyone.");
+        }
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) ? data.error : "API request failed.");
+        }
+        return data;
+      }
+
+      // ===== Dual-Mode Google Drive + Offline Cache Bridge =====
+      async function syncPendingToDrive() {
+        if (state.isGasEnv) return;
+        const cfg = getApiConfig();
+        const cached = readLocalCache();
+        if (!cfg || !cached || !isPendingSync()) return;
+        setSyncStatus("saving", "Syncing offline changes...");
+        try {
+          await callGasApi("save", cached, cfg);
+          setPendingSync(false);
+          setSyncStatus("ok", "Synced: Drive + Offline");
+          showToast("Offline changes synced to Drive", "ok");
+        } catch (e) {
+          setSyncStatus("err", "Offline (Sync Pending)");
+        }
+      }
+
+      async function driveLoadVault() {
+        if (state.isGasEnv) {
+          return new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler((res) => resolve(res || null))
+              .withFailureHandler((err) => reject(err))
+              .loadVaultFromDrive();
+          });
+        }
+        const cfg = getApiConfig();
+        const cached = readLocalCache();
+        if (!cfg) {
+          if (cached) {
+            setSyncStatus("saving", "Offline Mode (Local Only)");
+            return cached;
+          }
+          throw new Error("API_NOT_CONFIGURED");
+        }
+        try {
+          if (isPendingSync() && cached) {
+            // Try pushing pending offline edits first before reading Drive
+            try {
+              await callGasApi("save", cached, cfg);
+              setPendingSync(false);
+              setSyncStatus("ok", "Synced: Drive + Offline");
+              return cached;
+            } catch (syncErr) {
+              setSyncStatus("err", "Offline (Sync Pending)");
+              return cached;
+            }
+          }
+          const res = await callGasApi("load", null, cfg);
+          const payload = res.data || null;
+          if (payload) writeLocalCache(payload);
+          setSyncStatus("ok", "Synced: Drive + Offline");
+          return payload;
+        } catch (err) {
+          if (cached) {
+            setSyncStatus("saving", isPendingSync() ? "Offline (Sync Pending)" : "Offline Mode (Cached)");
+            return cached;
+          }
+          throw err;
+        }
+      }
+
+      async function driveSaveVault(encryptedJson) {
+        // Always save offline copy first for instant durability
+        writeLocalCache(encryptedJson);
+        setSyncStatus("saving", "Saving to Drive + Offline...");
+        if (state.isGasEnv) {
+          return new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler((res) => { setSyncStatus("ok", "Synced to Google Drive"); resolve(res); })
+              .withFailureHandler((err) => { setSyncStatus("err", "Drive Sync Failed"); reject(err); })
+              .saveVaultToDrive(encryptedJson);
+          });
+        }
+        const cfg = getApiConfig();
+        if (!cfg) {
+          setPendingSync(true);
+          setSyncStatus("saving", "Saved Offline (No API)");
+          return { status: "offline" };
+        }
+        try {
+          const res = await callGasApi("save", encryptedJson, cfg);
+          setPendingSync(false);
+          setSyncStatus("ok", "Synced: Drive + Offline");
+          return res.result || { status: "updated" };
+        } catch (err) {
+          setPendingSync(true);
+          setSyncStatus("err", "Saved Offline (Sync Pending)");
+          showToast("Saved offline. Will sync to Drive when online.", "warn");
+          return { status: "offline-pending" };
+        }
+      }
+
+      async function driveResetVault() {
+        if (state.isGasEnv) {
+          return new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler((res) => resolve(res))
+              .withFailureHandler((err) => reject(err))
+              .resetVaultInDrive();
+          });
+        }
+        const cfg = getApiConfig();
+        const res = cfg ? await callGasApi("reset", null, cfg) : { result: { status: "reset" } };
+        try { window.localStorage.removeItem(LOCAL_FALLBACK_KEY); } catch (e) {}
+        setPendingSync(false);
+        return res.result || { status: "reset" };
+      }
+
+      window.addEventListener("online", () => {
+        if (isPendingSync()) syncPendingToDrive();
+      });
+
+      function setSyncStatus(mode, text) {
+        const dot = document.getElementById("syncDot");
+        const label = document.getElementById("syncStatusText");
+        if (!dot || !label) return;
+        dot.className = "sync-dot" + (mode === "saving" ? " saving" : mode === "err" ? " err" : "");
+        label.textContent = text;
+      }
+
+      // ===== Base64 & Web Crypto =====
+      function toBase64(bytes) {
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function fromBase64(str) {
+        const bin = atob(str);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function deriveKey(password, salt) {
+        const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt: salt, iterations: 200000, hash: "SHA-256" },
+          keyMaterial,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"]
+        );
+      }
+
+      async function encryptVault(items, password, totpConfig) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(password, salt);
+        const totp = totpConfig || { enabled: false, secret: "", recoveryCodes: [] };
+        const plaintext = new TextEncoder().encode(JSON.stringify({ items: items, totp: totp, updatedAt: Date.now() }));
+        const cipherBuffer = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plaintext);
+        return JSON.stringify({
+          v: 2,
+          alg: "AES-256-GCM",
+          kdf: "PBKDF2-SHA256-200k",
+          salt: toBase64(salt),
+          iv: toBase64(iv),
+          data: toBase64(new Uint8Array(cipherBuffer)),
+          exportedAt: new Date().toISOString()
+        });
+      }
+
+      function normalizeItem(raw, idx) {
+        const fields = Array.isArray(raw.fields) ? raw.fields : [];
+        if (!Array.isArray(raw.fields)) {
+          if (raw.username) fields.push({ label: "Username / Email", value: raw.username, secret: false });
+          if (raw.password) fields.push({ label: "Password", value: raw.password, secret: true });
+        }
+        return {
+          id: raw.id || "cred_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          title: raw.title || "Untitled",
+          category: CAT_LABELS[raw.category] ? raw.category : "accounts",
+          fields: fields,
+          url: raw.url || "",
+          notes: raw.notes || "",
+          favorite: Boolean(raw.favorite),
+          order: typeof raw.order === "number" ? raw.order : idx,
+          updatedAt: raw.updatedAt || Date.now()
+        };
+      }
+
+      async function decryptVault(payloadStr, password) {
+        const payload = JSON.parse(payloadStr);
+        if (!payload || !payload.salt || !payload.iv || !payload.data) throw new Error("Invalid vault format");
+        const key = await deriveKey(password, fromBase64(payload.salt));
+        const plainBuffer = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(payload.iv) }, key, fromBase64(payload.data));
+        const parsed = JSON.parse(new TextDecoder().decode(plainBuffer));
+        return {
+          items: Array.isArray(parsed.items) ? parsed.items.map(normalizeItem) : [],
+          totp: parsed.totp && parsed.totp.enabled
+            ? { enabled: true, secret: String(parsed.totp.secret || ""), recoveryCodes: Array.isArray(parsed.totp.recoveryCodes) ? parsed.totp.recoveryCodes : [] }
+            : { enabled: false, secret: "", recoveryCodes: [] }
+        };
+      }
+
+      async function persistVault() {
+        if (!state.masterPassword) return;
+        const encrypted = await encryptVault(state.items, state.masterPassword, state.totp);
+        state.encryptedPayload = encrypted;
+        await driveSaveVault(encrypted);
+      }
+
+      // ===== TOTP (Google Authenticator RFC 6238) =====
+      const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+      function generateBase32Secret(byteLen) {
+        const bytes = crypto.getRandomValues(new Uint8Array(byteLen || 20));
+        let bits = 0, value = 0, output = "";
+        for (let i = 0; i < bytes.length; i++) {
+          value = (value << 8) | bytes[i];
+          bits += 8;
+          while (bits >= 5) { output += BASE32_ALPHABET[(value >>> (bits - 5)) & 31]; bits -= 5; }
+        }
+        if (bits > 0) output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+        return output;
+      }
+
+      function base32ToBytes(base32) {
+        const clean = String(base32 || "").toUpperCase().replace(/[^A-Z2-7]/g, "");
+        let bits = 0, value = 0;
+        const bytes = [];
+        for (let i = 0; i < clean.length; i++) {
+          const idx = BASE32_ALPHABET.indexOf(clean[i]);
+          if (idx === -1) continue;
+          value = (value << 5) | idx;
+          bits += 5;
+          if (bits >= 8) { bytes.push((value >>> (bits - 8)) & 255); bits -= 8; }
+        }
+        return new Uint8Array(bytes);
+      }
+
+      async function computeTotpAtCounter(secretBase32, counter) {
+        const key = await crypto.subtle.importKey("raw", base32ToBytes(secretBase32), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+        const msg = new Uint8Array(8);
+        let c = Math.floor(counter);
+        for (let i = 7; i >= 0; i--) { msg[i] = c & 0xff; c = Math.floor(c / 256); }
+        const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+        const offset = sig[sig.length - 1] & 0x0f;
+        const binCode = ((sig[offset] & 0x7f) << 24) | ((sig[offset + 1] & 0xff) << 16) | ((sig[offset + 2] & 0xff) << 8) | (sig[offset + 3] & 0xff);
+        return String(binCode % 1000000).padStart(6, "0");
+      }
+
+      async function verifyTotpCode(secretBase32, inputCode) {
+        const clean = String(inputCode || "").replace(/\s+/g, "");
+        if (!/^\d{6}$/.test(clean)) return false;
+        const nowCounter = Math.floor(Date.now() / 1000 / 30);
+        for (let drift = -1; drift <= 1; drift++) {
+          if ((await computeTotpAtCounter(secretBase32, nowCounter + drift)) === clean) return true;
+        }
+        return false;
+      }
+
+      function generateRecoveryCodes(count) {
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const codes = [];
+        for (let n = 0; n < (count || 6); n++) {
+          const arr = new Uint8Array(8);
+          crypto.getRandomValues(arr);
+          let p1 = "", p2 = "";
+          for (let i = 0; i < 4; i++) p1 += alphabet[arr[i] % alphabet.length];
+          for (let i = 4; i < 8; i++) p2 += alphabet[arr[i] % alphabet.length];
+          codes.push(p1 + "-" + p2);
+        }
+        return codes;
+      }
+
+      function formatSecretGroups(secret) {
+        return String(secret || "").replace(/(.{4})/g, "$1 ").trim();
+      }
+
+      // ===== Password Strength & Generator =====
+      function evaluateStrength(pw) {
+        if (!pw) return { label: "Empty", pct: 0, color: "#ef4444" };
+        let score = 0;
+        if (pw.length >= 8) score++;
+        if (pw.length >= 12) score++;
+        if (pw.length >= 16) score++;
+        if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+        if (/\d/.test(pw)) score++;
+        if (/[^A-Za-z0-9]/.test(pw)) score++;
+        if (score <= 2) return { label: "Weak", pct: 30, color: "#ef4444" };
+        if (score <= 4) return { label: "Medium", pct: 66, color: "#f59e0b" };
+        return { label: "Strong", pct: 100, color: "#10b981" };
+      }
+
+      function generatePassword(len, opts) {
+        const sets = [];
+        if (opts.upper) sets.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+        if (opts.lower) sets.push("abcdefghijklmnopqrstuvwxyz");
+        if (opts.numbers) sets.push("0123456789");
+        if (opts.symbols) sets.push("!@#$%^&*()-_=+[]{};:,.?");
+        if (sets.length === 0) sets.push("abcdefghijklmnopqrstuvwxyz0123456789");
+        const all = sets.join("");
+        const chars = [];
+        const randInt = (max) => { const arr = new Uint32Array(1); crypto.getRandomValues(arr); return arr[0] % max; };
+        for (let i = 0; i < sets.length && chars.length < len; i++) chars.push(sets[i][randInt(sets[i].length)]);
+        while (chars.length < len) chars.push(all[randInt(all.length)]);
+        for (let i = chars.length - 1; i > 0; i--) { const j = randInt(i + 1); const tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp; }
+        return { password: chars.join(""), poolSize: all.length };
+      }
+
+      // ===== Clipboard, Toast, Helpers =====
+      function copyText(text, successMsg) {
+        const done = () => showToast(successMsg || "Copied");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); cb(); } catch (e) { showToast("Copy failed"); }
+        document.body.removeChild(ta);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function safeUrl(url) {
+        if (!url) return "";
+        const t = url.trim();
+        return /^https?:\/\//i.test(t) ? t : "https://" + t;
+      }
+
+      // ===== Auto-Lock & Theme =====
+      function resetAutoLock() {
+        clearTimeout(state.autoLockTimer);
+        if (!state.masterPassword) return;
+        state.autoLockTimer = setTimeout(() => lockVault("Vault auto-locked"), AUTO_LOCK_MS);
+      }
+
+      function lockVault(reason) {
+        state.masterPassword = null;
+        state.items = [];
+        state.totp = { enabled: false, secret: "", recoveryCodes: [] };
+        state.pendingUnlock = null;
+        state.pendingTotpSecret = null;
+        state.usingRecoveryMode = false;
+        state.revealedFields.clear();
+        clearTimeout(state.autoLockTimer);
+        document.getElementById("mainApp").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+        document.getElementById("unlockPass").value = "";
+        document.getElementById("setupPass").value = "";
+        document.getElementById("setupPassConfirm").value = "";
+        renderAuthScreen();
+        if (reason) showToast(reason);
+      }
+
+      function initTheme() {
+        let saved = "dark";
+        try { saved = window.localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
+        document.documentElement.setAttribute("data-theme", saved);
+        state.sortMode = "grouped";
+      }
+
+      function toggleTheme() {
+        const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { window.localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        showToast(next === "dark" ? "Dark mode enabled" : "Light mode enabled");
+      }
+
+      // ===== Auth Screen Rendering =====
+      function renderAuthScreen() {
+        document.getElementById("loadingBox").classList.add("hidden");
+        document.getElementById("authError").classList.add("hidden");
+        const setupForm = document.getElementById("setupForm");
+        const unlockForm = document.getElementById("unlockForm");
+        const totpForm = document.getElementById("totpForm");
+        const extra = document.getElementById("authExtraActions");
+        const resetWrap = document.getElementById("resetVaultWrap");
+        const authTitle = document.getElementById("authTitle");
+        const authSubtitle = document.getElementById("authSubtitle");
+
+        const apiForm = document.getElementById("apiSetupForm");
+        if (apiForm) apiForm.classList.add("hidden");
+        setupForm.classList.add("hidden");
+        unlockForm.classList.add("hidden");
+        totpForm.classList.add("hidden");
+
+        if (state.pendingUnlock) {
+          totpForm.classList.remove("hidden");
+          extra.classList.add("hidden");
+          authTitle.textContent = "Google Authenticator";
+          authSubtitle.textContent = state.usingRecoveryMode
+            ? "Enter one of your saved one-time recovery codes."
+            : "Step 2 of 2: Enter the 6-digit code from Google Authenticator.";
+          document.getElementById("totpCodeField").classList.toggle("hidden", state.usingRecoveryMode);
+          document.getElementById("recoveryCodeField").classList.toggle("hidden", !state.usingRecoveryMode);
+          document.getElementById("toggleRecoveryModeBtn").textContent = state.usingRecoveryMode ? "Use 6-Digit Code" : "Use Recovery Code";
+          return;
+        }
+
+        extra.classList.remove("hidden");
+        if (state.encryptedPayload) {
+          unlockForm.classList.remove("hidden");
+          resetWrap.classList.remove("hidden");
+          authTitle.textContent = "Unlock Vault";
+          authSubtitle.textContent = "Enter your Master Password to decrypt your Google Drive vault.";
+        } else {
+          setupForm.classList.remove("hidden");
+          resetWrap.classList.add("hidden");
+          authTitle.textContent = "Personal Vault Setup";
+          authSubtitle.textContent = "Create a Master Password to initialize your encrypted vault in Google Drive.";
+        }
+      }
+
+      function openMainApp() {
+        document.getElementById("authScreen").classList.add("hidden");
+        document.getElementById("mainApp").classList.remove("hidden");
+        setSyncStatus("ok", state.isGasEnv ? "Synced to Google Drive" : "Local Mode");
+        resetAutoLock();
+        renderCategoryPills();
+        renderVault();
+        refreshGenerator();
+        renderTfaSettings();
+      }
+
+      // ===== Render Category Pills =====
+      function renderCategoryPills() {
+        const container = document.getElementById("categoryPills");
+        container.innerHTML = "";
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-pill" + (state.selectedCategory === cat.id ? " active" : "");
+          btn.textContent = cat.label;
+          btn.addEventListener("click", () => {
+            state.selectedCategory = cat.id;
+            renderCategoryPills();
+            renderVault();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      // ===== Build Single Card HTML =====
+      function buildCardHtml(item, showOrderBtns, idxInList, totalInList) {
+        const fieldsHtml = (item.fields || []).map((f, idx) => {
+          const key = item.id + ":" + idx;
+          const isRevealed = !f.secret || state.revealedFields.has(key);
+          const displayVal = isRevealed ? esc(f.value) : "••••••••";
+          return `
+            <div class="cred-row">
+              <div class="cred-row-main">
+                <div class="cred-row-label">${esc(f.label)}</div>
+                <div class="cred-row-val">${displayVal}</div>
+              </div>
+              <div class="cred-row-actions">
+                ${f.secret ? `
+                  <button type="button" class="mini-btn" data-action="toggle-field" data-id="${esc(item.id)}" data-idx="${idx}" title="Show / Hide" aria-label="Toggle field">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${isRevealed ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/>' : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'}</svg>
+                  </button>
+                ` : ""}
+                <button type="button" class="mini-btn" data-action="copy-field" data-id="${esc(item.id)}" data-idx="${idx}" title="Copy" aria-label="Copy field">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="cred-card">
+            <div class="cred-head">
+              <div class="cred-title-group">
+                ${buildAvatarHtml(item)}
+                <div style="min-width:0;">
+                  <div class="cred-name">${esc(item.title)}</div>
+                  <div class="cred-badges">
+                    <span class="badge">${esc(CAT_LABELS[item.category] || "Other")}</span>
+                    <span class="badge">${(item.fields || []).length} field(s)</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="star-btn ${item.favorite ? "starred" : ""}" data-action="star" data-id="${esc(item.id)}" aria-label="Pin entry">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="${item.favorite ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </button>
+            </div>
+
+            ${fieldsHtml}
+            ${item.notes ? `<div class="cred-notes">${esc(item.notes)}</div>` : ""}
+
+            <div class="cred-footer">
+              ${showOrderBtns ? `
+                <div class="order-btns">
+                  <button type="button" class="mini-btn" data-action="move-up" data-id="${esc(item.id)}" ${idxInList === 0 ? "disabled" : ""} title="Move Up" aria-label="Move Up">↑</button>
+                  <button type="button" class="mini-btn" data-action="move-down" data-id="${esc(item.id)}" ${idxInList === totalInList - 1 ? "disabled" : ""} title="Move Down" aria-label="Move Down">↓</button>
+                </div>
+              ` : (item.url ? `<a style="font-size:0.77rem;color:var(--primary);text-decoration:none;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.url.replace(/^https?:\/\//i, ""))} ↗</a>` : `<span style="font-size:0.72rem;color:var(--text-dim);">Encrypted</span>`)}
+              <div class="cred-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${esc(item.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-soft btn-sm" data-action="delete" data-id="${esc(item.id)}">Delete</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      // ===== Attach Image Fallback Handler (replace broken favicon with initials) =====
+      function bindAvatarFallbacks(rootEl) {
+        rootEl.querySelectorAll(".cred-avatar img").forEach((img) => {
+          img.addEventListener("error", () => {
+            const box = img.parentElement;
+            if (!box) return;
+            box.classList.add("fallback");
+            box.textContent = box.getAttribute("data-initials") || "?";
+          }, { once: true });
+        });
+      }
+
+      // ===== Render Vault =====
+      function renderVault() {
+        const pinnedCount = state.items.filter((x) => x.favorite).length;
+        document.getElementById("statTotal").textContent = String(state.items.length);
+        document.getElementById("statPinned").textContent = String(pinnedCount);
+
+        const favBtn = document.getElementById("favFilterBtn");
+        favBtn.classList.toggle("active", state.onlyFavorites);
+        document.getElementById("favFilterText").textContent = state.onlyFavorites ? "Pinned Only" : "Pinned";
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.items.filter((item) => {
+          if (state.selectedCategory !== "all" && item.category !== state.selectedCategory) return false;
+          if (state.onlyFavorites && !item.favorite) return false;
+          if (!q) return true;
+          const inFields = (item.fields || []).some(
+            (f) => (f.label || "").toLowerCase().includes(q) || (!f.secret && (f.value || "").toLowerCase().includes(q))
+          );
+          return (
+            (item.title || "").toLowerCase().includes(q) ||
+            (item.notes || "").toLowerCase().includes(q) ||
+            (item.url || "").toLowerCase().includes(q) ||
+            inFields
+          );
+        });
+
+        const container = document.getElementById("vaultListContainer");
+
+        if (filtered.length === 0) {
+          const tip = state.onlyFavorites
+            ? "Pinned filter is turned ON, and no entries are pinned yet."
+            : (state.items.length === 0 ? "Tap 'Add Entry' below to save your first account." : "Try clearing your search or category filter.");
+          container.innerHTML = `
+            <div class="empty-state">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <h3>${state.items.length === 0 ? "Your Drive vault is empty" : "No matching entries"}</h3>
+              <p style="font-size:0.86rem;">${tip}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.sortMode === "grouped" && state.selectedCategory === "all") {
+          const groups = {};
+          filtered.forEach((item) => {
+            const k = CAT_LABELS[item.category] ? item.category : "other";
+            if (!groups[k]) groups[k] = [];
+            groups[k].push(item);
+          });
+          let html = "";
+          CAT_ORDER.forEach((catId) => {
+            const arr = groups[catId];
+            if (!arr || arr.length === 0) return;
+            arr.sort((a, b) => {
+              if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+              return (a.title || "").localeCompare(b.title || "");
+            });
+            html += `<div class="group-section">
+              <div class="group-header">
+                <span>${esc(CAT_LABELS[catId])}</span>
+                <span class="group-count">${arr.length}</span>
+              </div>
+              <div class="vault-list">
+                ${arr.map((item, i) => buildCardHtml(item, false, i, arr.length)).join("")}
+              </div>
+            </div>`;
+          });
+          container.innerHTML = html;
+        } else {
+          if (state.sortMode === "custom") {
+            filtered.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          } else if (state.sortMode === "alpha") {
+            filtered.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+          } else {
+            filtered.sort((a, b) => {
+              if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+              return (b.updatedAt || 0) - (a.updatedAt || 0);
+            });
+          }
+          const showOrder = state.sortMode === "custom" && !q && !state.onlyFavorites && state.selectedCategory === "all";
+          container.innerHTML = `<div class="vault-list">${filtered.map((item, i) => buildCardHtml(item, showOrder, i, filtered.length)).join("")}</div>`;
+        }
+
+        bindAvatarFallbacks(container);
+      }
+
+      // ===== Card Actions =====
+      document.getElementById("vaultListContainer").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        const action = btn.getAttribute("data-action");
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        resetAutoLock();
+        if (action === "copy-field") {
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          const f = item.fields && item.fields[idx];
+          if (f) copyText(f.value, f.label + " copied");
+        } else if (action === "toggle-field") {
+          const key = id + ":" + btn.getAttribute("data-idx");
+          if (state.revealedFields.has(key)) state.revealedFields.delete(key);
+          else state.revealedFields.add(key);
+          renderVault();
+        } else if (action === "star") {
+          item.favorite = !item.favorite;
+          item.updatedAt = Date.now();
+          renderVault();
+          try { await persistVault(); } catch (err) { showToast("Drive sync error"); }
+        } else if (action === "move-up" || action === "move-down") {
+          state.items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          const pos = state.items.findIndex((x) => x.id === id);
+          const swapPos = action === "move-up" ? pos - 1 : pos + 1;
+          if (swapPos >= 0 && swapPos < state.items.length) {
+            const tmp = state.items[pos];
+            state.items[pos] = state.items[swapPos];
+            state.items[swapPos] = tmp;
+            state.items.forEach((x, i) => { x.order = i; });
+            renderVault();
+            try { await persistVault(); } catch (err) { showToast("Drive sync error"); }
+          }
+        } else if (action === "edit") {
+          openCredModal(item);
+        } else if (action === "delete") {
+          openConfirmModal(
+            "Delete Entry?",
+            `Permanently delete "${item.title}" from your Google Drive vault?`,
+            async () => {
+              state.items = state.items.filter((x) => x.id !== id);
+              renderVault();
+              try { await persistVault(); showToast("Entry deleted"); } catch (err) { showToast("Drive sync failed"); }
+            }
+          );
+        }
+      });
+
+      // ===== Dynamic Fields Builder (Zero Suggestion Placeholders) =====
+      function addDynamicFieldRow(label, value, isSecret) {
+        const container = document.getElementById("dynamicFieldsContainer");
+        const row = document.createElement("div");
+        row.className = "dyn-field-card";
+        row.innerHTML = `
+          <div class="dyn-field-top">
+            <input type="text" class="input dyn-label" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(label || "")}" />
+            <label class="secret-toggle">
+              <input type="checkbox" class="dyn-secret" ${isSecret ? "checked" : ""} /> Secret
+            </label>
+            <button type="button" class="mini-btn dyn-remove" aria-label="Remove field">✕</button>
+          </div>
+          <div class="dyn-field-bottom">
+            <input type="text" class="input dyn-value" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${esc(value || "")}" />
+            <button type="button" class="mini-btn dyn-gen" title="Generate password" aria-label="Generate password">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+        `;
+        row.querySelector(".dyn-remove").addEventListener("click", () => row.remove());
+        row.querySelector(".dyn-gen").addEventListener("click", () => {
+          const gen = generatePassword(16, { upper: true, lower: true, numbers: true, symbols: true });
+          row.querySelector(".dyn-value").value = gen.password;
+          row.querySelector(".dyn-secret").checked = true;
+          showToast("Password generated");
+        });
+        container.appendChild(row);
+      }
+
+      function applyTemplate(tplKey) {
+        const tpl = TEMPLATES[tplKey];
+        if (!tpl) return;
+        document.getElementById("credCategory").value = tpl.category;
+        const container = document.getElementById("dynamicFieldsContainer");
+        container.innerHTML = "";
+        tpl.fields.forEach((f) => addDynamicFieldRow(f.label, f.value, f.secret));
+        document.querySelectorAll(".tpl-chip").forEach((c) => {
+          c.classList.toggle("active", c.getAttribute("data-tpl") === tplKey);
+        });
+      }
+
+      document.getElementById("templateChips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".tpl-chip");
+        if (!chip) return;
+        applyTemplate(chip.getAttribute("data-tpl"));
+      });
+
+      document.getElementById("addCustomFieldBtn").addEventListener("click", () => {
+        addDynamicFieldRow("", "", false);
+      });
+
+      function openCredModal(item) {
+        document.getElementById("credFormError").classList.add("hidden");
+        document.getElementById("credModalTitle").textContent = item ? "Edit Entry" : "Add New Entry";
+        document.getElementById("credId").value = item ? item.id : "";
+        document.getElementById("credTitle").value = item ? item.title : "";
+        document.getElementById("credCategory").value = item ? item.category : "banking";
+        document.getElementById("credUrl").value = item ? (item.url || "") : "";
+        document.getElementById("credNotes").value = item ? (item.notes || "") : "";
+        document.getElementById("credFav").checked = Boolean(item && item.favorite);
+
+        const container = document.getElementById("dynamicFieldsContainer");
+        container.innerHTML = "";
+        document.querySelectorAll(".tpl-chip").forEach((c) => c.classList.remove("active"));
+
+        if (item && Array.isArray(item.fields) && item.fields.length > 0) {
+          item.fields.forEach((f) => addDynamicFieldRow(f.label, f.value, f.secret));
+        } else {
+          applyTemplate("banking");
+        }
+        document.getElementById("credModal").classList.remove("hidden");
+      }
+
+      function closeCredModal() {
+        document.getElementById("credModal").classList.add("hidden");
+      }
+
+      document.getElementById("credForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("credFormError");
+        const id = document.getElementById("credId").value;
+        const title = document.getElementById("credTitle").value.trim();
+        const category = document.getElementById("credCategory").value;
+        const url = document.getElementById("credUrl").value.trim();
+        const notes = document.getElementById("credNotes").value.trim();
+        const favorite = document.getElementById("credFav").checked;
+
+        const fields = [];
+        document.querySelectorAll("#dynamicFieldsContainer .dyn-field-card").forEach((card) => {
+          const lbl = card.querySelector(".dyn-label").value.trim();
+          const val = card.querySelector(".dyn-value").value.trim();
+          const sec = card.querySelector(".dyn-secret").checked;
+          if (lbl && val) fields.push({ label: lbl, value: val, secret: sec });
+        });
+
+        if (!title) {
+          err.textContent = "Please enter a title.";
+          err.classList.remove("hidden");
+          return;
+        }
+        if (fields.length === 0 && !notes) {
+          err.textContent = "Please fill at least one field or note.";
+          err.classList.remove("hidden");
+          return;
+        }
+
+        if (id) {
+          const idx = state.items.findIndex((x) => x.id === id);
+          if (idx !== -1) {
+            state.items[idx] = { ...state.items[idx], title, category, fields, url, notes, favorite, updatedAt: Date.now() };
+          }
+        } else {
+          state.items.unshift({
+            id: "cred_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+            title, category, fields, url, notes, favorite, order: 0, updatedAt: Date.now()
+          });
+          state.items.forEach((x, i) => { x.order = i; });
+        }
+
+        closeCredModal();
+        switchTab("vault");
+        renderVault();
+        try {
+          await persistVault();
+          showToast(id ? "Updated & synced" : "Saved & synced");
+        } catch (ex) {
+          showToast("Drive sync failed");
+        }
+      });
+
+      // ===== Confirm Modal =====
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").textContent = message;
+        state.confirmAction = onConfirm;
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+
+      function closeConfirmModal() {
+        document.getElementById("confirmModal").classList.add("hidden");
+        state.confirmAction = null;
+      }
+
+      document.getElementById("okConfirmBtn").addEventListener("click", async () => {
+        const fn = state.confirmAction;
+        closeConfirmModal();
+        if (fn) await fn();
+      });
+      document.getElementById("cancelConfirmBtn").addEventListener("click", closeConfirmModal);
+      document.getElementById("closeConfirmBtn").addEventListener("click", closeConfirmModal);
+
+      // ===== Tabs =====
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll(".nav-tab").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+        });
+        document.getElementById("tabVault").classList.toggle("hidden", tab !== "vault");
+        document.getElementById("tabGenerator").classList.toggle("hidden", tab !== "generator");
+        document.getElementById("tabBackup").classList.toggle("hidden", tab !== "backup");
+        document.getElementById("addCredFab").classList.toggle("hidden", tab !== "vault");
+      }
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetAutoLock();
+          switchTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+
+
+      // ===== Generator =====
+      function refreshGenerator() {
+        const len = parseInt(document.getElementById("genLength").value, 10) || 16;
+        document.getElementById("genLengthVal").textContent = String(len);
+        const res = generatePassword(len, {
+          upper: document.getElementById("genUpper").checked,
+          lower: document.getElementById("genLower").checked,
+          numbers: document.getElementById("genNumbers").checked,
+          symbols: document.getElementById("genSymbols").checked
+        });
+        document.getElementById("genOutput").textContent = res.password;
+        const st = evaluateStrength(res.password);
+        document.getElementById("genStrengthFill").style.width = st.pct + "%";
+        document.getElementById("genStrengthFill").style.background = st.color;
+        document.getElementById("genStrengthText").textContent = st.label;
+        document.getElementById("genEntropyText").textContent = "Entropy: " + Math.round(len * Math.log2(Math.max(res.poolSize, 2))) + " bits";
+      }
+
+      ["genLength", "genUpper", "genLower", "genNumbers", "genSymbols"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", refreshGenerator);
+      });
+      document.getElementById("genRefreshBtn").addEventListener("click", refreshGenerator);
+      document.getElementById("genCopyBtn").addEventListener("click", () => {
+        copyText(document.getElementById("genOutput").textContent, "Generated password copied");
+      });
+
+      // ===== Setup / Unlock / 2FA Auth =====
+      document.getElementById("setupPass").addEventListener("input", (e) => {
+        const st = evaluateStrength(e.target.value);
+        document.getElementById("setupStrengthFill").style.width = st.pct + "%";
+        document.getElementById("setupStrengthFill").style.background = st.color;
+        document.getElementById("setupStrengthText").textContent = st.label;
+      });
+
+      document.getElementById("setupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById("setupPass").value;
+        const p2 = document.getElementById("setupPassConfirm").value;
+        const err = document.getElementById("authError");
+        if (p1.length < 6) { err.textContent = "Master password must be at least 6 characters."; err.classList.remove("hidden"); return; }
+        if (p1 !== p2) { err.textContent = "Passwords do not match."; err.classList.remove("hidden"); return; }
+        err.classList.add("hidden");
+        const btn = document.getElementById("setupSubmitBtn");
+        btn.disabled = true;
+        btn.textContent = "Creating in Drive...";
+        try {
+          state.masterPassword = p1;
+          state.items = [];
+          state.totp = { enabled: false, secret: "", recoveryCodes: [] };
+          await persistVault();
+          openMainApp();
+          showToast("Vault created in Google Drive!");
+        } catch (ex) {
+          err.textContent = "Could not save to Google Drive.";
+          err.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Create Vault in Google Drive";
+        }
+      });
+
+      document.getElementById("unlockForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = document.getElementById("unlockPass").value;
+        const err = document.getElementById("authError");
+        try {
+          const decrypted = await decryptVault(state.encryptedPayload, pw);
+          err.classList.add("hidden");
+          if (decrypted.totp && decrypted.totp.enabled && decrypted.totp.secret) {
+            state.pendingUnlock = { masterPassword: pw, items: decrypted.items, totp: decrypted.totp };
+            state.usingRecoveryMode = false;
+            document.getElementById("totpCodeInput").value = "";
+            document.getElementById("recoveryCodeInput").value = "";
+            renderAuthScreen();
+            return;
+          }
+          state.masterPassword = pw;
+          state.items = decrypted.items;
+          state.totp = decrypted.totp;
+          openMainApp();
+          showToast("Vault unlocked");
+        } catch (ex) {
+          err.textContent = "Incorrect master password.";
+          err.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("toggleRecoveryModeBtn").addEventListener("click", () => {
+        state.usingRecoveryMode = !state.usingRecoveryMode;
+        document.getElementById("authError").classList.add("hidden");
+        renderAuthScreen();
+      });
+
+      document.getElementById("totpBackBtn").addEventListener("click", () => {
+        state.pendingUnlock = null;
+        state.usingRecoveryMode = false;
+        document.getElementById("unlockPass").value = "";
+        renderAuthScreen();
+      });
+
+      document.getElementById("totpForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.pendingUnlock) return;
+        const err = document.getElementById("authError");
+        const pending = state.pendingUnlock;
+        if (state.usingRecoveryMode) {
+          const raw = document.getElementById("recoveryCodeInput").value.trim().toUpperCase();
+          const idx = pending.totp.recoveryCodes.indexOf(raw);
+          if (idx === -1) { err.textContent = "Invalid recovery code."; err.classList.remove("hidden"); return; }
+          pending.totp.recoveryCodes.splice(idx, 1);
+          state.masterPassword = pending.masterPassword;
+          state.items = pending.items;
+          state.totp = pending.totp;
+          state.pendingUnlock = null;
+          state.usingRecoveryMode = false;
+          err.classList.add("hidden");
+          openMainApp();
+          try { await persistVault(); } catch (ex) {}
+          showToast("Unlocked with recovery code");
+          return;
+        }
+        const ok = await verifyTotpCode(pending.totp.secret, document.getElementById("totpCodeInput").value.trim());
+        if (!ok) { err.textContent = "Invalid 6-digit code."; err.classList.remove("hidden"); return; }
+        state.masterPassword = pending.masterPassword;
+        state.items = pending.items;
+        state.totp = pending.totp;
+        state.pendingUnlock = null;
+        err.classList.add("hidden");
+        openMainApp();
+        showToast("2FA verified — Vault unlocked");
+      });
+
+      // ===== 2FA Settings =====
+      function renderTfaSettings() {
+        const isEnabled = Boolean(state.totp && state.totp.enabled);
+        const badge = document.getElementById("tfaStatusBadge");
+        badge.className = "status-badge " + (isEnabled ? "on" : "off");
+        badge.textContent = isEnabled ? "Google Authenticator Active" : "2FA Disabled";
+
+        document.getElementById("tfaDisabledView").classList.toggle("hidden", isEnabled || Boolean(state.pendingTotpSecret));
+        document.getElementById("tfaSetupView").classList.toggle("hidden", isEnabled || !state.pendingTotpSecret);
+        document.getElementById("tfaEnabledView").classList.toggle("hidden", !isEnabled);
+        document.getElementById("vaultModeLabel").textContent = isEnabled ? "AES-256 + 2FA" : "AES-256";
+
+        if (isEnabled) {
+          const codes = state.totp.recoveryCodes || [];
+          document.getElementById("recoveryLeftCount").textContent = String(codes.length);
+          const grid = document.getElementById("recoveryCodesGrid");
+          grid.innerHTML = "";
+          codes.forEach((c) => {
+            const div = document.createElement("div");
+            div.className = "recovery-code";
+            div.textContent = c;
+            grid.appendChild(div);
+          });
+        }
+      }
+
+      document.getElementById("startTfaSetupBtn").addEventListener("click", () => {
+        const secret = generateBase32Secret(20);
+        state.pendingTotpSecret = secret;
+        document.getElementById("tfaSecretDisplay").textContent = formatSecretGroups(secret);
+        const uri = "otpauth://totp/Personal%20Vault:DriveVault?secret=" + encodeURIComponent(secret) + "&issuer=Personal%20Vault&algorithm=SHA1&digits=6&period=30";
+        document.getElementById("openAuthAppLink").setAttribute("href", uri);
+        document.getElementById("tfaVerifyCode").value = "";
+        renderTfaSettings();
+      });
+
+      document.getElementById("copyTfaSecretBtn").addEventListener("click", () => {
+        if (state.pendingTotpSecret) copyText(state.pendingTotpSecret, "Setup key copied");
+      });
+
+      document.getElementById("cancelTfaSetupBtn").addEventListener("click", () => {
+        state.pendingTotpSecret = null;
+        renderTfaSettings();
+      });
+
+      document.getElementById("verifyTfaSetupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.pendingTotpSecret) return;
+        const ok = await verifyTotpCode(state.pendingTotpSecret, document.getElementById("tfaVerifyCode").value.trim());
+        if (!ok) return showToast("Invalid 6-digit code");
+        state.totp = { enabled: true, secret: state.pendingTotpSecret, recoveryCodes: generateRecoveryCodes(6) };
+        state.pendingTotpSecret = null;
+        document.getElementById("recoveryCodesWrap").classList.remove("hidden");
+        document.getElementById("toggleRecoveryListBtn").textContent = "Hide Recovery Codes";
+        renderTfaSettings();
+        try { await persistVault(); showToast("Google Authenticator enabled!"); } catch (ex) { showToast("Drive sync failed"); }
+      });
+
+      document.getElementById("toggleRecoveryListBtn").addEventListener("click", (e) => {
+        const isHidden = document.getElementById("recoveryCodesWrap").classList.toggle("hidden");
+        e.currentTarget.textContent = isHidden ? "Show Recovery Codes" : "Hide Recovery Codes";
+      });
+
+      document.getElementById("copyRecoveryCodesBtn").addEventListener("click", () => {
+        const codes = (state.totp && state.totp.recoveryCodes) || [];
+        if (codes.length === 0) return showToast("No recovery codes left");
+        copyText(codes.join("\n"), "Recovery codes copied");
+      });
+
+      document.getElementById("disableTfaBtn").addEventListener("click", () => {
+        openConfirmModal("Disable Google Authenticator?", "Your vault will only require your Master Password.", async () => {
+          state.totp = { enabled: false, secret: "", recoveryCodes: [] };
+          renderTfaSettings();
+          try { await persistVault(); showToast("2FA disabled"); } catch (ex) { showToast("Drive sync failed"); }
+        });
+      });
+
+      // ===== Export / Import / Change Master / Reset =====
+      document.getElementById("exportVaultBtn").addEventListener("click", async () => {
+        try {
+          const encrypted = await encryptVault(state.items, state.masterPassword, state.totp);
+          const blob = new Blob([encrypted], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "personal-vault-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast("Backup downloaded");
+        } catch (ex) { showToast("Export failed"); }
+      });
+
+      function openImportModal() {
+        document.getElementById("importError").classList.add("hidden");
+        document.getElementById("importForm").reset();
+        document.getElementById("importModal").classList.remove("hidden");
+      }
+
+      function closeImportModal() { document.getElementById("importModal").classList.add("hidden"); }
+
+      document.getElementById("authRestoreBtn").addEventListener("click", openImportModal);
+      document.getElementById("importVaultBtn").addEventListener("click", openImportModal);
+      document.getElementById("closeImportModalBtn").addEventListener("click", closeImportModal);
+      document.getElementById("cancelImportModalBtn").addEventListener("click", closeImportModal);
+
+      document.getElementById("importForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const file = document.getElementById("importFile").files && document.getElementById("importFile").files[0];
+        const pw = document.getElementById("importMasterPass").value;
+        const err = document.getElementById("importError");
+        if (!file) { err.textContent = "Select a .json file."; err.classList.remove("hidden"); return; }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const decrypted = await decryptVault(String(reader.result || ""), pw);
+            state.masterPassword = pw;
+            state.items = decrypted.items;
+            state.totp = decrypted.totp;
+            await persistVault();
+            closeImportModal();
+            openMainApp();
+            switchTab("vault");
+            showToast(`Restored ${decrypted.items.length} entries`);
+          } catch (ex) {
+            err.textContent = "Decryption failed. Check file & password.";
+            err.classList.remove("hidden");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("changeMasterForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById("newMasterPass").value;
+        const p2 = document.getElementById("newMasterPassConfirm").value;
+        if (p1.length < 6) return showToast("Password must be at least 6 characters");
+        if (p1 !== p2) return showToast("Passwords do not match");
+        state.masterPassword = p1;
+        try {
+          await persistVault();
+          document.getElementById("changeMasterForm").reset();
+          showToast("Master password updated");
+        } catch (ex) { showToast("Drive sync failed"); }
+      });
+
+      function requestVaultReset() {
+        openConfirmModal("Reset Vault in Google Drive?", "Moves vault_encrypted.json to Drive Trash. Download a backup first.", async () => {
+          try {
+            await driveResetVault();
+            state.encryptedPayload = null;
+            lockVault("Vault reset");
+          } catch (ex) { showToast("Reset failed"); }
+        });
+      }
+
+      document.getElementById("openResetModalBtn").addEventListener("click", requestVaultReset);
+      document.getElementById("settingsResetBtn").addEventListener("click", requestVaultReset);
+
+      // ===== Misc Controls =====
+      document.querySelectorAll("button[data-toggle-pass]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.getAttribute("data-toggle-pass"));
+          if (input) input.type = input.type === "password" ? "text" : "password";
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        resetAutoLock();
+        renderVault();
+      });
+
+      document.getElementById("favFilterBtn").addEventListener("click", () => {
+        state.onlyFavorites = !state.onlyFavorites;
+        renderVault();
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
+      document.getElementById("lockNowBtn").addEventListener("click", () => lockVault("Vault locked"));
+      document.getElementById("addCredFab").addEventListener("click", () => openCredModal(null));
+      document.getElementById("closeCredModalBtn").addEventListener("click", closeCredModal);
+      document.getElementById("cancelCredModalBtn").addEventListener("click", closeCredModal);
+
+      // Only click & keydown (no touchstart listener that breaks iframe scrolling/taps)
+      ["click", "keydown"].forEach((evt) => {
+        document.addEventListener(evt, () => { if (state.masterPassword) resetAutoLock(); }, { passive: true });
+      });
+
+      function showApiSetupScreen(errorMsg) {
+        document.getElementById("loadingBox").classList.add("hidden");
+        document.getElementById("setupForm").classList.add("hidden");
+        document.getElementById("unlockForm").classList.add("hidden");
+        document.getElementById("totpForm").classList.add("hidden");
+        document.getElementById("authExtraActions").classList.add("hidden");
+        document.getElementById("authTitle").textContent = "Connect Google Drive";
+        document.getElementById("authSubtitle").textContent = "Enter your Apps Script Web App URL and API Secret Key once to sync.";
+        const cfg = getApiConfig();
+        const urlEl = document.getElementById("apiUrlInput");
+        const keyEl = document.getElementById("apiSecretInput");
+        if (urlEl) urlEl.value = cfg ? cfg.url : "";
+        if (keyEl) keyEl.value = cfg ? cfg.apiKey : "";
+        document.getElementById("apiSetupForm").classList.remove("hidden");
+        const errEl = document.getElementById("authError");
+        if (errorMsg) {
+          errEl.textContent = errorMsg;
+          errEl.classList.remove("hidden");
+        } else {
+          errEl.classList.add("hidden");
+        }
+      }
+
+      const openApiSetupBtn = document.getElementById("openApiSetupBtn");
+      if (openApiSetupBtn) {
+        openApiSetupBtn.addEventListener("click", () => showApiSetupScreen(""));
+      }
+
+      document.getElementById("apiSetupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("authError");
+        const btn = document.getElementById("apiConnectBtn");
+        const url = document.getElementById("apiUrlInput").value.trim();
+        const key = document.getElementById("apiSecretInput").value.trim();
+        errEl.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Connecting...";
+        try {
+          const cfg = { url: url, apiKey: key };
+          if (!cfg.url.startsWith("https://")) throw new Error("Web App URL must start with https://");
+          await callGasApi("ping", null, cfg);
+          setApiConfig(cfg.url, cfg.apiKey);
+          syncApiSettingsUI();
+          document.getElementById("apiSetupForm").classList.add("hidden");
+          document.getElementById("loadingBox").classList.remove("hidden");
+          state.encryptedPayload = await driveLoadVault();
+          renderAuthScreen();
+        } catch (err) {
+          errEl.textContent = err && err.message ? err.message : "Could not connect to Drive API.";
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Connect Google Drive API";
+        }
+      });
+
+      document.getElementById("settingsApiForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("settingsApiUrl").value.trim();
+        const key = document.getElementById("settingsApiSecret").value.trim();
+        try {
+          const cfg = { url: url, apiKey: key };
+          if (!cfg.url.startsWith("https://")) throw new Error("Web App URL must start with https://");
+          await callGasApi("ping", null, cfg);
+          setApiConfig(cfg.url, cfg.apiKey);
+          syncApiSettingsUI();
+          showToast("Drive API connected", "ok");
+        } catch (err) {
+          showToast(err && err.message ? err.message : "API test failed", "err");
+        }
+      });
+
+      document.getElementById("disconnectApiBtn").addEventListener("click", () => {
+        clearApiConfig();
+        syncApiSettingsUI();
+        lockVault("Disconnected from Drive API");
+        showApiSetupScreen("");
+      });
+
+      async function boot() {
+        initTheme();
+        syncApiSettingsUI();
+        if (state.isGasEnv) {
+          const panel = document.getElementById("driveApiPanel");
+          const btnWrap = document.getElementById("authApiSettingsWrap");
+          if (panel) panel.classList.add("hidden");
+          if (btnWrap) btnWrap.classList.add("hidden");
+        }
+        try {
+          state.encryptedPayload = await driveLoadVault();
+          renderAuthScreen();
+        } catch (err) {
+          if (err && err.message === "API_NOT_CONFIGURED") {
+            showApiSetupScreen("");
+            return;
+          }
+          document.getElementById("loadingBox").classList.add("hidden");
+          const errEl = document.getElementById("authError");
+          const msg = (err && err.message) ? err.message : "Failed to load from Google Drive.";
+          if (!state.isGasEnv) {
+            showApiSetupScreen(msg);
+          } else {
+            errEl.textContent = msg + " Refresh and try again.";
+            errEl.classList.remove("hidden");
+          }
+        }
+      }
+
+      const syncTextEl = document.getElementById("syncStatusText");
+      if (syncTextEl) {
+        syncTextEl.style.cursor = "pointer";
+        syncTextEl.addEventListener("click", () => {
+          if (isPendingSync()) syncPendingToDrive();
+        });
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
